@@ -52,39 +52,45 @@
 <div><h3>Bachelor of Pharmacy · 2023</h3><p>Misr University for Science and Technology</p></div>
 <div><h3>Continuing education</h3><p>IBM coursework in Python and SQL through Coursera<span class="screen">. My current focus is L2 application support, including REST APIs, Linux and log analysis</span>.</p></div></div></section>
 <section id="coursework" class="screen"><h2>Coursework</h2><article><h3>SQL and Python exercises</h3><p>In <a href="https://github.com/moamanuldin/coursera_sql_final">Chicago community data</a>, I used SQLite to group incidents by area and look up community names. In <a href="https://github.com/moamanuldin/bikeshare">US Bikeshare</a>, I built a Python command-line tool to filter trips by city and date.</p><p>Both repositories preserve the original exercises. The technical notes explain issues including a missing SQL join condition and incorrect weekday labels.</p></article></section>
-<p id="analytics-notice" hidden style="padding:16px 0;font-size:14px">This tagged link uses <a href="https://www.goatcounter.com/help/privacy" rel="noreferrer">GoatCounter</a> to count page views and résumé clicks by link ID.</p>
+<p style="padding:16px 0;font-size:14px">I use <a href="https://www.goatcounter.com/help/privacy" rel="noreferrer">GoatCounter</a> for aggregate visits, approximate country, referring sites and interaction counts. Your browser’s Do Not Track and Global Privacy Control settings are respected. · <a href="/dashboard/" rel="nofollow">Owner dashboard</a></p>
 </main>
 <footer id="contact"><div class="wrap"><b>Mohamed Amanuldin · Egypt</b><div><a href="https://www.linkedin.com/in/mohamed-amanuldin/">LinkedIn ↗</a><a href="https://github.com/moamanuldin">GitHub ↗</a></div></div></footer>
 <script>
 (() => {
   'use strict';
-  // Public GoatCounter site code. Leave empty to disable all analytics.
-  const site = 'moamanuldin';
-  if (!/^[a-z0-9][a-z0-9-]*$/.test(site) || location.hostname !== 'moamanuldin.github.io') return;
-  if (navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
-
-  const params = new URLSearchParams(location.search);
-  const sources = params.getAll('utm_source');
-  const ids = params.getAll('utm_campaign');
-  if (sources.length !== 1 || sources[0] !== 'resume') return;
-  if (ids.length !== 1 || !/^[0-9]{12}$/.test(ids[0])) return;
-
-  const path = '/application/' + ids[0];
-  function record(click) {
-    const query = new URLSearchParams({p: click ? path + '/pdf' : path});
-    if (click) query.set('e', '1');
-    fetch('https://' + site + '.goatcounter.com/count?' + query, {
+  if (location.hostname !== 'moamanuldin.github.io' || navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
+  function record(event) {
+    const query = new URLSearchParams({p: event || '/'});
+    if (event) query.set('e', '1');
+    else if (document.referrer) {
+      try {
+        const source = new URL(document.referrer);
+        if (source.protocol === 'https:' && source.hostname !== location.hostname && source.hostname !== 'moamanuldin.goatcounter.com' && /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(source.hostname)) {
+          query.set('r', 'https://' + source.hostname + '/');
+        }
+      } catch {}
+    }
+    fetch('https://moamanuldin.goatcounter.com/count?' + query, {
       mode: 'no-cors', credentials: 'omit', referrerPolicy: 'no-referrer',
       cache: 'no-store', keepalive: true
     }).catch(() => {});
   }
-
   function start() {
     if (document.visibilityState !== 'visible') return;
     document.removeEventListener('visibilitychange', start);
-    document.getElementById('analytics-notice').hidden = false;
-    record(false);
-    document.querySelector('a[download]')?.addEventListener('click', () => record(true));
+    record();
+    document.addEventListener('click', e => {
+      const link = e.target.closest('a');
+      if (!link) return;
+      if (link.hasAttribute('download')) record('resume-click');
+      else if (link.hostname === 'www.linkedin.com') record('linkedin-click');
+      else if (link.hostname === 'github.com') record('github-click');
+    });
+    document.querySelectorAll('details').forEach(item => {
+      item.addEventListener('toggle', () => {
+        if (item.open) record(item.closest('#experience') ? 'repair-example' : 'pharmacy-example');
+      });
+    });
   }
   document.addEventListener('visibilitychange', start);
   start();
